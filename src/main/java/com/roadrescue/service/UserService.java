@@ -18,6 +18,9 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
+    // ✅ Change this secret code to anything your team decides
+    private static final String ADMIN_SECRET_CODE = "ROADRESCUE@ADMIN2024";
+
     @Transactional
     public User register(RegisterDTO dto) {
         if (userRepository.existsByEmail(dto.getEmail())) {
@@ -27,8 +30,19 @@ public class UserService {
             throw new IllegalArgumentException("Passwords do not match");
         }
 
-        Role role = "GARAGE_OWNER".equalsIgnoreCase(dto.getRole())
-                ? Role.ROLE_GARAGE_OWNER : Role.ROLE_USER;
+        Role role;
+
+        if ("ADMIN".equalsIgnoreCase(dto.getRole())) {
+            // ✅ Validate admin secret code
+            if (dto.getAdminCode() == null || !ADMIN_SECRET_CODE.equals(dto.getAdminCode())) {
+                throw new IllegalArgumentException("Invalid admin secret code");
+            }
+            role = Role.ROLE_ADMIN;
+        } else if ("GARAGE_OWNER".equalsIgnoreCase(dto.getRole())) {
+            role = Role.ROLE_GARAGE_OWNER;
+        } else {
+            role = Role.ROLE_USER;
+        }
 
         User user = User.builder()
                 .fullName(dto.getFullName())

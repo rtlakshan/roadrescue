@@ -25,5 +25,7 @@ public class RegisterDTO {
     @NotBlank(message = "Please confirm your password")
     private String confirmPassword;
 
-    private String role; // USER or GARAGE_OWNER
+    private String role; // USER, GARAGE_OWNER, ADMIN
+
+    private String adminCode; // ✅ Only required when role = ADMIN
 }

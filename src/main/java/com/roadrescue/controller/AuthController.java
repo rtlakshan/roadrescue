@@ -34,6 +34,7 @@ public class AuthController {
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute("registerDTO") RegisterDTO dto,
                            BindingResult result,
+                           Model model,
                            RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
             return "auth/register";
@@ -44,7 +45,8 @@ public class AuthController {
             redirectAttributes.addFlashAttribute("success", "Registration successful! Please log in.");
             return "redirect:/auth/login";
         } catch (IllegalArgumentException e) {
-            result.rejectValue("email", "error.email", e.getMessage());
+            // ✅ Show error on form (covers wrong admin code, duplicate email, etc.)
+            model.addAttribute("error", e.getMessage());
             return "auth/register";
         }
     }
